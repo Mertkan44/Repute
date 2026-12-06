@@ -24,8 +24,8 @@ const phrases: Phrase[] = [
       [{ text: 'story ', weight: 'semi' }, { text: 'stand out.', weight: 'light' }],
     ],
     fr: [
-      [{ text: 'Nous donnons à votre', weight: 'light' }],
-      [{ text: 'histoire ', weight: 'semi' }, { text: 'son attention.', weight: 'light' }],
+      [{ text: 'Nous faisons rayonner', weight: 'light' }],
+      [{ text: 'votre ', weight: 'light' }, { text: 'histoire.', weight: 'semi' }],
     ],
   },
   {
@@ -53,8 +53,6 @@ const bottomBar = {
   ],
 }
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number]
-
 export default function Hero() {
   const { lang } = useLanguage()
   const [index, setIndex] = useState(0)
@@ -63,12 +61,9 @@ export default function Hero() {
     y: typeof window !== 'undefined' ? window.innerHeight * 0.42 : 340,
   })
   const lensRef = useRef({ x: 0, y: 0 })
-  const [, forceTick] = useState(0)
-  const nowRef = useRef(0)
+  const [pointer, setPointer] = useState({ x: 900, y: 340, lx: 0, ly: 0, scrollY: 0, isHeroVisible: true })
   const [hasMouse, setHasMouse] = useState(false)
   const [viewport, setViewport] = useState({ w: 1280, h: 800 })
-  const [isHeroVisible, setIsHeroVisible] = useState(true)
-  const [scrollY, setScrollY] = useState(0)
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -90,9 +85,10 @@ export default function Hero() {
     let raf = 0
     let lastScrollY = -1
     let lastVisible: boolean | null = null
+    let lastCursorX = -1
+    let lastCursorY = -1
     let inViewport = true
-    const run = (t: number) => {
-      nowRef.current = t
+    const run = () => {
       const c = cursorRef.current
       const l = lensRef.current
       const nx = l.x + (c.x - l.x) * 0.30
@@ -104,23 +100,19 @@ export default function Hero() {
       const sy = window.scrollY
       const scrollChanged = Math.abs(sy - lastScrollY) > 0.5
       const lensChanged = Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15
+      const cursorChanged = c.x !== lastCursorX || c.y !== lastCursorY
 
-      let visibleChanged = false
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect()
-        const visible = rect.bottom > window.innerHeight * 0.5
-        if (visible !== lastVisible) {
-          lastVisible = visible
-          visibleChanged = true
-          setIsHeroVisible(visible)
-        }
-      }
+      const visible = sectionRef.current
+        ? sectionRef.current.getBoundingClientRect().bottom > window.innerHeight * 0.5
+        : true
+      const visibleChanged = visible !== lastVisible
 
-      if (scrollChanged) {
+      if (scrollChanged || lensChanged || cursorChanged || visibleChanged) {
         lastScrollY = sy
-        setScrollY(sy)
-      } else if (lensChanged && !visibleChanged) {
-        forceTick((n) => (n + 1) % 1000000)
+        lastCursorX = c.x
+        lastCursorY = c.y
+        lastVisible = visible
+        setPointer({ x: c.x, y: c.y, lx: nx, ly: ny, scrollY: sy, isHeroVisible: visible })
       }
 
       if (inViewport) raf = requestAnimationFrame(run)
@@ -140,7 +132,7 @@ export default function Hero() {
             if (inViewport) start()
             else if (lastVisible !== false) {
               lastVisible = false
-              setIsHeroVisible(false)
+              setPointer((previous) => ({ ...previous, isHeroVisible: false }))
             }
           }
         },
@@ -156,11 +148,7 @@ export default function Hero() {
     }
   }, [])
 
-  const x = cursorRef.current.x
-  const y = cursorRef.current.y
-  const lx = lensRef.current.x
-  const ly = lensRef.current.y
-  const t = nowRef.current
+  const { x, y, lx, ly, scrollY, isHeroVisible } = pointer
 
 
   useEffect(() => {
@@ -182,13 +170,13 @@ export default function Hero() {
   const lineClass = 'text-white text-[clamp(2rem,6vw,5.6rem)] font-display leading-[1.02] tracking-[-0.02em]'
   const renderPhrase = (lines: Phrase['en'], color = 'white') =>
     lines.map((line, li) => (
-      <div key={li} className={lineClass} style={color !== 'white' ? { color } : undefined}>
+      <span key={li} className={`block ${lineClass}`} style={color !== 'white' ? { color } : undefined}>
         {line.map((seg, si) => (
           <span key={si} className={seg.weight === 'semi' ? 'font-semibold' : 'font-light'}>
             {seg.text}
           </span>
         ))}
-      </div>
+      </span>
     ))
 
   /* The lens is a pointer-driven effect; on touch it either never fires or
@@ -268,9 +256,9 @@ export default function Hero() {
             : undefined
         }
       >
-        <div key={`${lang}-${index}`} className="text-center phrase-enter">
+        <h1 key={`${lang}-${index}`} className="text-center phrase-enter">
           {renderPhrase(phrases[index][lang])}
-        </div>
+        </h1>
       </div>
 
       {/* Magnifying lens — crisp white center + chromatic aberration ring at lens edge */}
@@ -285,6 +273,7 @@ export default function Hero() {
 
         const fringeLayer = (dx: number, color: string) => (
           <div
+            aria-hidden="true"
             className="absolute inset-0 flex items-center justify-center px-4 md:px-6 pt-28 pb-32 z-20 pointer-events-none"
             style={{
               clipPath: circleClip,
@@ -309,6 +298,7 @@ export default function Hero() {
           <>
             {/* Base white text inside full lens circle */}
             <div
+              aria-hidden="true"
               className="absolute inset-0 flex items-center justify-center px-4 md:px-6 pt-28 pb-32 z-20 pointer-events-none"
               style={{ clipPath: circleClip, WebkitClipPath: circleClip }}
             >

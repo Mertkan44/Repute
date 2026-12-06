@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { MeshGradient } from '@paper-design/shaders-react'
 
-const HERO_COLORS = ['#000000', '#000000', '#7a1800', '#ff4d00', '#ffab2e', '#000000', '#000000']
+// Saturated violet and lavender carry the motion; lime stays in a small edge glow.
+const HERO_COLORS = ['#080412', '#35116e', '#792bff', '#bb8cff', '#9856f2', '#6d32c7', '#0c061b']
 
 export default function GradientCanvas({
   mouseRef,
@@ -92,11 +93,10 @@ export default function GradientCanvas({
   }, [mouseRef])
 
   return (
-    <div ref={wrapRef} className="absolute inset-0 w-full h-full">
+    <div ref={wrapRef} className="absolute inset-0 w-full h-full"
+      style={{ background: 'radial-gradient(ellipse at 30% 70%, #8c37f0 0%, #28104d 48%, #080412 80%)' }}>
       <MeshGradient
         style={{ width: '100%', height: '100%' }}
-        /* Black-dominant with a single warm light source: deep ember → orange → amber.
-           Kept strictly in the red/orange/yellow family — no cool tones. */
         colors={colors}
         speed={speed}
         distortion={state.distortion}
@@ -105,6 +105,8 @@ export default function GradientCanvas({
         offsetY={state.oy}
         rotation={state.rot}
       />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse 22% 30% at 96% 8%, rgba(205,244,54,0.24) 0%, transparent 75%)' }} />
     </div>
   )
 }

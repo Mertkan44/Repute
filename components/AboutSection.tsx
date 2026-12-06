@@ -13,7 +13,6 @@ const copy = {
       { value: "100+", label: "Projects" },
     ],
     metaBadge: "Meta Expert & Partner",
-    metaLearnMore: "Learn More →",
     basedIn: "Based in Istanbul",
     availableWorldwide: "AVAILABLE WORLDWIDE",
     founderName: "Rana",
@@ -40,7 +39,6 @@ const copy = {
       { value: "100+", label: "Projets Réalisés" },
     ],
     metaBadge: "Expert & Partenaire Meta",
-    metaLearnMore: "En Savoir Plus →",
     basedIn: "Basée à Istanbul",
     availableWorldwide: "PRÉSENTE DANS LE MONDE ENTIER",
     founderName: "Rana",
@@ -208,24 +206,6 @@ export default function AboutSection() {
                   {t.metaBadge}
                 </span>
               </div>
-              <a
-                href="#about"
-                style={{
-                  fontFamily: '"PP Neue Montreal", sans-serif',
-                  fontWeight: 400,
-                  fontSize: "0.85rem",
-                  color: "rgba(255,255,255,0.5)",
-                  textDecoration: "none",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.3rem",
-                  transition: "color 0.2s ease",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = "#ffffff"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = "rgba(255,255,255,0.5)"; }}
-              >
-                {t.metaLearnMore}
-              </a>
             </div>
           </div>
 

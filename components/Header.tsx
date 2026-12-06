@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useLanguage } from '@/lib/LanguageContext'
 
@@ -29,10 +29,29 @@ const copy = {
 const linkClass =
   'flex items-center gap-2 text-white/80 text-[11.5px] font-light tracking-[0.14em] uppercase leading-[2.1] hover:text-white transition-colors duration-200 cursor-pointer'
 
+function LangToggle({ className = '' }: { className?: string }) {
+  const { lang, setLang } = useLanguage()
+  return (
+    <div className={`flex items-center gap-1.5 text-[11px] font-light tracking-[0.14em] ${className}`}>
+      <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'}
+        className={`transition-colors duration-200 cursor-pointer ${lang === 'en' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
+        EN
+      </button>
+      <span className="text-white/25" aria-hidden="true">/</span>
+      <button type="button" onClick={() => setLang('fr')} aria-pressed={lang === 'fr'}
+        className={`transition-colors duration-200 cursor-pointer ${lang === 'fr' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
+        FR
+      </button>
+    </div>
+  )
+}
+
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const { lang, setLang } = useLanguage()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuPanelRef = useRef<HTMLDivElement>(null)
+  const { lang } = useLanguage()
   const t = copy[lang]
 
   const navLeft = [{ label: t.home, href: '#home', active: true }, { label: t.work, href: '#work' }]
@@ -63,33 +82,47 @@ export default function Header() {
 
   /* Lock body scroll when mobile menu is open */
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!menuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const frame = requestAnimationFrame(() => menuPanelRef.current?.querySelector('a')?.focus({ preventScroll: true }))
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMenuOpen(false)
+        menuButtonRef.current?.focus({ preventScroll: true })
+      } else if (event.key === 'Tab') {
+        const selector = 'a[href], button:not([disabled])'
+        const header = menuButtonRef.current?.closest('header')
+        const controls = [
+          ...Array.from(header?.querySelectorAll<HTMLElement>(selector) ?? []),
+          ...Array.from(menuPanelRef.current?.querySelectorAll<HTMLElement>(selector) ?? []),
+        ].filter((element) => element.getClientRects().length > 0)
+        const current = controls.indexOf(document.activeElement as HTMLElement)
+        if (controls.length && (current === -1 || (event.shiftKey ? current === 0 : current === controls.length - 1))) {
+          event.preventDefault()
+          controls[event.shiftKey ? controls.length - 1 : 0].focus()
+        }
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onResize = () => { if (desktop.matches) setMenuOpen(false) }
+    document.addEventListener('keydown', onKeyDown)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+      desktop.removeEventListener('change', onResize)
+    }
   }, [menuOpen])
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault()
     scrollTo(href)
+    if (menuOpen) menuButtonRef.current?.focus({ preventScroll: true })
     setMenuOpen(false)
   }
-
-  const LangToggle = ({ className = '' }: { className?: string }) => (
-    <div className={`flex items-center gap-1.5 text-[11px] font-light tracking-[0.14em] ${className}`}>
-      <button
-        onClick={() => setLang('en')}
-        className={`transition-colors duration-200 cursor-pointer ${lang === 'en' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}
-      >
-        EN
-      </button>
-      <span className="text-white/25">/</span>
-      <button
-        onClick={() => setLang('fr')}
-        className={`transition-colors duration-200 cursor-pointer ${lang === 'fr' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}
-      >
-        FR
-      </button>
-    </div>
-  )
 
   return (
     <>
@@ -178,9 +211,13 @@ export default function Header() {
           <LangToggle />
           {/* Hamburger button */}
           <button
+            ref={menuButtonRef}
+            type="button"
             onClick={() => setMenuOpen((o) => !o)}
-            className="flex flex-col justify-center gap-[5px] w-8 h-8 -mr-1"
+            className="flex flex-col items-center justify-center gap-[5px] w-11 h-11 -mr-1"
             aria-label={t.menuAria}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation-panel"
           >
             <span
               className="block h-px bg-white origin-center transition-all duration-300"
@@ -209,6 +246,10 @@ export default function Header() {
 
       {/* ─── Mobile full-screen menu ─── */}
       <div
+        ref={menuPanelRef}
+        id="mobile-navigation-panel"
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
         className="fixed inset-0 z-40 md:hidden flex flex-col transition-all duration-300"
         style={{
           background: '#000',

@@ -18,21 +18,11 @@ const footerLinksByLang: Record<
         { label: "Let's Be Friends", href: "#quote" },
       ],
     },
-    terms: {
-      title: "Terms & Policies",
-      links: [
-        { label: "Terms of Service", href: "#" },
-        { label: "Privacy Policy", href: "#" },
-        { label: "Cookie Settings", href: "#" },
-      ],
-    },
     socials: {
       title: "Socials",
       links: [
-        { label: "Instagram", href: "#", ext: true },
-        { label: "Linked In", href: "#", ext: true },
-        { label: "Behance", href: "#", ext: true },
-        { label: "Awwwards", href: "#", ext: true },
+        { label: "Instagram", href: "https://www.instagram.com/wearerepute/", ext: true },
+        { label: "LinkedIn", href: "https://www.linkedin.com/company/reputenewmedia", ext: true },
       ],
     },
   },
@@ -46,21 +36,11 @@ const footerLinksByLang: Record<
         { label: "Parlons De Votre Projet", href: "#quote" },
       ],
     },
-    terms: {
-      title: "Mentions Légales",
-      links: [
-        { label: "Conditions d'Utilisation", href: "#" },
-        { label: "Politique de Confidentialité", href: "#" },
-        { label: "Gestion des Cookies", href: "#" },
-      ],
-    },
     socials: {
       title: "Réseaux",
       links: [
-        { label: "Instagram", href: "#", ext: true },
-        { label: "Linked In", href: "#", ext: true },
-        { label: "Behance", href: "#", ext: true },
-        { label: "Awwwards", href: "#", ext: true },
+        { label: "Instagram", href: "https://www.instagram.com/wearerepute/", ext: true },
+        { label: "LinkedIn", href: "https://www.linkedin.com/company/reputenewmedia", ext: true },
       ],
     },
   },
@@ -194,7 +174,7 @@ export default function Footer() {
               The four-column track was being forced onto phones, squeezing the
               link columns down to ~45px wide. */}
           <div
-            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[2.5fr_1fr_1fr_1fr] gap-x-6 gap-y-9 md:gap-8"
+            className="grid grid-cols-2 md:grid-cols-[2.5fr_1fr_1fr] gap-x-6 gap-y-9 md:gap-8"
             style={{
               maxWidth: "1280px",
               margin: "0 auto",
@@ -202,7 +182,7 @@ export default function Footer() {
             }}
           >
             {/* Brand column — full width until the four-track layout kicks in */}
-            <div className="col-span-2 sm:col-span-3 md:col-span-1">
+            <div className="col-span-2 md:col-span-1">
               <h2 style={{ marginBottom: "1.25rem", lineHeight: 0 }}>
                 <Image
                   src="/images/logo-repute-white.png"
@@ -282,6 +262,8 @@ export default function Footer() {
                     <li key={link.label}>
                       <a
                         href={link.href}
+                        target={link.ext ? "_blank" : undefined}
+                        rel={link.ext ? "noopener noreferrer" : undefined}
                         className="footer-link"
                         style={{
                           fontFamily: '"PP Neue Montreal", sans-serif',

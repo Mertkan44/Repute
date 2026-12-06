@@ -1,10 +1,12 @@
 import type { Lang } from './LanguageContext';
 
 type Translation = Record<Lang, string>;
+type WorkResult = { value: Translation; label: Translation };
 export type WorkFilm = { id: string; title: Translation; src: string; poster: string; duration: string };
 export type WorkProject = {
   id: string; name: string; category: Translation; description: Translation;
   cover: string; coverPosition: string; wide: boolean; films: WorkFilm[];
+  results?: WorkResult[];
 };
 
 export const workProjects: WorkProject[] = [
@@ -16,6 +18,7 @@ export const workProjects: WorkProject[] = [
       fr: 'Une assiette à partager, des sandwichs fraîchement préparés. Trois films courts autour de la gamme de charcuterie Amasya.',
     },
     cover: '/work/amasya/cover-selected-v2.webp', coverPosition: '50% 50%', wide: true,
+    results: [{ value: { en: '1.5M+', fr: '1,5M+' }, label: { en: 'Reach', fr: 'Portée' } }],
     films: [
       { id: 'DYMptICtWQQ', title: { en: 'Carpaccio, ready to share', fr: 'Le carpaccio à partager' }, src: '/work/amasya/carpaccio.mp4', poster: '/work/amasya/carpaccio.jpg', duration: '0:23' },
       { id: 'DW0v6tmDNBQ', title: { en: 'Two takes on the gourmet sandwich', fr: 'Le sandwich gourmet, deux façons' }, src: '/work/amasya/sandwiches.mp4', poster: '/work/amasya/sandwiches.jpg', duration: '0:38' },
@@ -23,23 +26,27 @@ export const workProjects: WorkProject[] = [
     ],
   },
   {
-    id: 'unique-natural', name: 'Unique & Natural',
-    category: { en: 'Beauty / UGC', fr: 'Beauté / UGC' },
+    id: 'cosmetics', name: 'Cosmetics',
+    category: { en: 'Beauty / Performance Marketing', fr: 'Beauté / Marketing de la performance' },
     description: {
       en: 'A close-up look at the lip and cheek balm, with real application, texture and colour at the centre of the story.',
       fr: 'Le baume lèvres et joues en gros plan : une application réelle, sa texture et sa couleur au cœur du récit.',
     },
     cover: '/work/unique-natural/cover-selected-v2.webp', coverPosition: '50% 40%', wide: false,
+    results: [
+      { value: { en: '−50%', fr: '−50%' }, label: { en: 'Lower CPC', fr: 'Baisse du CPC' } },
+      { value: { en: '+20%', fr: '+20%' }, label: { en: 'Increase in ROI', fr: 'Hausse du ROI' } },
+    ],
     films: [
       { id: 'C_vDjxfIOmZ', title: { en: 'Lip & cheek, in real life', fr: 'Lèvres et joues, en vrai' }, src: '/work/unique-natural/lip-and-cheek.mp4', poster: '/work/unique-natural/lip-and-cheek.jpg', duration: '0:44' },
     ],
   },
   {
     id: 'nutbo', name: 'Nutbo',
-    category: { en: 'Food films / Product content', fr: 'Films culinaires / Contenu produit' },
+    category: { en: 'Professional Video Production', fr: 'Production vidéo professionnelle' },
     description: {
-      en: 'Sauces in motion. Dessert close-ups and recipe films show the range, from the first pour to the finishing touch.',
-      fr: 'Les sauces en mouvement. Gros plans gourmands et films recettes, de la première coulée à la touche finale.',
+      en: 'Professional product and recipe shoots for Nutbo’s sauce range, from dessert close-ups to the finishing pour.',
+      fr: 'Tournages professionnels de produits et de recettes pour Nutbo : gros plans gourmands et mise en scène de sa gamme de sauces.',
     },
     cover: '/work/nutbo/cover-ivory-v4.webp', coverPosition: '50% 50%', wide: false,
     films: [
@@ -50,10 +57,10 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: 'zambo', name: 'Zambo',
-    category: { en: 'Food films / Recipe content', fr: 'Films culinaires / Contenu recette' },
+    category: { en: 'Professional Video Production', fr: 'Production vidéo professionnelle' },
     description: {
-      en: 'Chocolate, fruit and a generous pour. Two recipe-led films featuring Zambo’s waffle and crêpe sauces.',
-      fr: 'Du chocolat, des fruits et une généreuse coulée. Deux films recettes autour des sauces pour gaufres et crêpes Zambo.',
+      en: 'Professional food and product shoots for Zambo, showcasing its waffle and crêpe sauces through two recipe films.',
+      fr: 'Tournages professionnels culinaires et produits pour Zambo, avec deux films recettes mettant en valeur ses sauces pour gaufres et crêpes.',
     },
     cover: '/work/zambo/cover-selected-v2.webp', coverPosition: '70% 50%', wide: true,
     films: [

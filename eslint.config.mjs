@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived iCloud duplicates are not imported by the application.
+    "**/* 2.tsx",
   ]),
 ]);
 

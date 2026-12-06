@@ -9,7 +9,7 @@ const copy = {
   en: {
     sectionLabel: "[ START A PROJECT ] ↓",
     heading: "Let's build your growth.",
-    body: "Tell us what you're working on and where you want to take it. No forms-into-the-void — a real person reads every one of these.",
+    body: "Tell us what you're working on and where you want to take it. Use the form to prepare an email to our team.",
     cards: {
       emailLabel: "Email",
       studioLabel: "Studio",
@@ -27,17 +27,16 @@ const copy = {
       optional: "Optional",
     },
     servicePlaceholder: "Select a service",
-    services: ["Social Media Strategy", "Influencer Projects", "Performance Marketing", "Other"],
-    submit: "Send Request",
-    submitting: "Sending",
-    successTitle: "Request received.",
-    successBody: "Thanks — we'll be in touch within 1–2 business days.",
-    successAgain: "Send another →",
+    services: ["Social Media Strategy", "Influencer Projects", "Performance Marketing", "Professional Video Production", "Other"],
+    submit: "Open email draft",
+    emailSubject: "Project enquiry",
+    draftHelp: "This opens a draft in your default email app. Review it there and press Send to email us. Your form entries stay here.",
+    draftFallback: "If no email app opens, email us directly:",
   },
   fr: {
     sectionLabel: "[ DÉMARRER UN PROJET ] ↓",
     heading: "Construisons votre croissance.",
-    body: "Dites-nous sur quoi vous travaillez et où vous voulez aller. Pas de formulaire dans le vide — une vraie personne lit chaque message.",
+    body: "Dites-nous sur quoi vous travaillez et où vous voulez aller. Utilisez ce formulaire pour préparer un e-mail à notre équipe.",
     cards: {
       emailLabel: "E-mail",
       studioLabel: "Studio",
@@ -59,17 +58,37 @@ const copy = {
       "Stratégie Social Media",
       "Projets d'Influence",
       "Marketing de la Performance",
+      "Production vidéo professionnelle",
       "Autre",
     ],
-    submit: "Envoyer La Demande",
-    submitting: "Envoi",
-    successTitle: "Demande reçue.",
-    successBody: "Merci — nous revenons vers vous sous 1 à 2 jours ouvrés.",
-    successAgain: "Envoyer un autre →",
+    submit: "Ouvrir le brouillon",
+    emailSubject: "Demande de projet",
+    draftHelp: "Un brouillon s’ouvre dans votre application de messagerie par défaut. Vérifiez-le puis cliquez sur Envoyer dans cette application. Vos saisies restent dans ce formulaire.",
+    draftFallback: "Si aucune application ne s’ouvre, écrivez-nous directement :",
   },
 };
 
 const EMAIL = "hello@wearerepute.com";
+const SERVICE_IDS = ["social", "influencer", "performance", "production", "other"] as const;
+
+function buildEmailDraft(formData: FormData, lang: keyof typeof copy) {
+  const t = copy[lang];
+  const read = (field: string) => String(formData.get(field) ?? "").trim();
+  const serviceIndex = SERVICE_IDS.findIndex((id) => id === read("service"));
+  const service = t.services[serviceIndex] ?? read("service");
+  const subject = `${t.emailSubject} — ${read("name").replace(/[\r\n]+/g, " ")}`;
+  const body = [
+    `${t.fields.name}: ${read("name")}`,
+    `${t.fields.email}: ${read("email")}`,
+    `${t.fields.phone}: ${read("phone")}`,
+    `${t.fields.company}: ${read("company") || "—"}`,
+    `${t.fields.service}: ${service}`,
+    "",
+    `${t.fields.message}:`,
+    read("message") || "—",
+  ].join("\r\n");
+  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 const cardStyle: React.CSSProperties = {
   backgroundColor: "rgba(255,255,255,0.04)",
@@ -136,7 +155,6 @@ function Field({
 export default function QuoteForm() {
   const { lang } = useLanguage();
   const t = copy[lang];
-  const [status, setStatus] = useState<"idle" | "submitting" | "sent">("idle");
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -147,8 +165,8 @@ export default function QuoteForm() {
     const el = sectionRef.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setRevealed(true);
-      return;
+      const frame = requestAnimationFrame(() => setRevealed(true));
+      return () => cancelAnimationFrame(frame);
     }
     const io = new IntersectionObserver(
       (entries) => {
@@ -182,13 +200,7 @@ export default function QuoteForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    setStatus("submitting");
-    // TODO: wire to a real endpoint (Vercel function / form service) once the backend exists.
-    setTimeout(() => {
-      setStatus("sent");
-      form.reset();
-    }, 700);
+    window.location.href = buildEmailDraft(new FormData(e.currentTarget), lang);
   };
 
   /* Staggered reveal helper */
@@ -352,70 +364,6 @@ export default function QuoteForm() {
               ...rise(3),
             }}
           >
-            {status === "sent" ? (
-              <div
-                className="flex flex-col items-center justify-center text-center"
-                style={{ minHeight: "340px", padding: "1rem" }}
-              >
-                <div
-                  style={{
-                    width: "42px",
-                    height: "42px",
-                    borderRadius: "50%",
-                    border: `1px solid ${ACCENT}`,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginBottom: "1.25rem",
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={ACCENT} strokeWidth="2.5">
-                    <path d="M20 6 9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-                <p
-                  style={{
-                    fontFamily: '"PP Neue Montreal", sans-serif',
-                    fontWeight: 600,
-                    fontSize: "1.35rem",
-                    letterSpacing: "-0.02em",
-                    color: "#fff",
-                    marginBottom: "0.6rem",
-                  }}
-                >
-                  {t.successTitle}
-                </p>
-                <p
-                  style={{
-                    fontFamily: '"PP Neue Montreal", sans-serif',
-                    fontSize: "0.92rem",
-                    color: "rgba(255,255,255,0.5)",
-                    lineHeight: 1.6,
-                    maxWidth: "34ch",
-                    marginBottom: "1.75rem",
-                  }}
-                >
-                  {t.successBody}
-                </p>
-                <button
-                  onClick={() => setStatus("idle")}
-                  style={{
-                    ...monoLabel,
-                    fontSize: "0.68rem",
-                    color: "rgba(255,255,255,0.6)",
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    padding: "0.4rem",
-                    transition: "color 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.color = "#fff"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.color = "rgba(255,255,255,0.6)"; }}
-                >
-                  {t.successAgain}
-                </button>
-              </div>
-            ) : (
               <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4 mb-4">
                   <Field label={t.fields.name} htmlFor="quote-name">
@@ -443,8 +391,8 @@ export default function QuoteForm() {
                       <option value="" disabled style={{ color: "#777", background: "#111" }}>
                         {t.servicePlaceholder}
                       </option>
-                      {t.services.map((s) => (
-                        <option key={s} value={s} style={{ color: "#fff", background: "#111" }}>
+                      {t.services.map((s, index) => (
+                        <option key={SERVICE_IDS[index]} value={SERVICE_IDS[index]} style={{ color: "#fff", background: "#111" }}>
                           {s}
                         </option>
                       ))}
@@ -462,7 +410,7 @@ export default function QuoteForm() {
 
                 <button
                   type="submit"
-                  disabled={status === "submitting"}
+                  aria-describedby="quote-email-help"
                   style={{
                     fontFamily: '"PP Supply Mono", monospace',
                     fontSize: "0.72rem",
@@ -473,15 +421,13 @@ export default function QuoteForm() {
                     borderRadius: "2rem",
                     padding: "0.95rem 2.1rem",
                     border: "none",
-                    cursor: status === "submitting" ? "wait" : "pointer",
+                    cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "0.6rem",
                     transition: "transform 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease",
-                    opacity: status === "submitting" ? 0.75 : 1,
                   }}
                   onMouseEnter={(e) => {
-                    if (status === "submitting") return;
                     e.currentTarget.style.transform = "translateY(-2px)";
                     e.currentTarget.style.boxShadow = "0 14px 34px rgba(212,65,11,0.34)";
                   }}
@@ -490,13 +436,16 @@ export default function QuoteForm() {
                     e.currentTarget.style.boxShadow = "none";
                   }}
                 >
-                  {status === "submitting" ? t.submitting : t.submit}
-                  <span className={status === "submitting" ? "quote-ellipsis" : undefined}>
-                    {status === "submitting" ? "" : "→"}
-                  </span>
+                  {t.submit}
+                  <span aria-hidden="true">↗</span>
                 </button>
+                <p id="quote-email-help" style={{ marginTop: "1rem", fontSize: "0.85rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)", maxWidth: "58ch" }}>
+                  {t.draftHelp}
+                </p>
+                <p style={{ marginTop: "0.6rem", fontSize: "0.8rem", lineHeight: 1.6, color: "rgba(255,255,255,0.5)" }}>
+                  {t.draftFallback}{" "}<a href={`mailto:${EMAIL}`} style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", overflowWrap: "anywhere" }}>{EMAIL}</a>
+                </p>
               </form>
-            )}
           </div>
         </div>
       </div>
@@ -509,18 +458,8 @@ export default function QuoteForm() {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.45); }
           50% { opacity: 0.75; box-shadow: 0 0 0 4px rgba(34,197,94,0); }
         }
-        #quote .quote-ellipsis::after {
-          content: "";
-          animation: quoteDots 1.2s steps(4, end) infinite;
-        }
-        @keyframes quoteDots {
-          0% { content: ""; }
-          25% { content: "."; }
-          50% { content: ".."; }
-          75% { content: "..."; }
-        }
         @media (prefers-reduced-motion: reduce) {
-          #quote .quote-dot, #quote .quote-ellipsis::after { animation: none; }
+          #quote .quote-dot { animation: none; }
         }
       `}</style>
     </section>

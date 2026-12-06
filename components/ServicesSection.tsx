@@ -242,7 +242,7 @@ export default function ServicesSection() {
 
         {/* Desktop: Horizontal Accordion */}
         <div
-          className="hidden md:flex"
+          className="hidden lg:flex"
           style={{
             gap: "0.75rem",
             height: "520px",
@@ -256,7 +256,6 @@ export default function ServicesSection() {
             return (
               <div
                 key={svc.id}
-                onClick={() => setActiveId(isActive ? null : svc.id)}
                 style={{
                   position: "relative",
                   flex: isActive ? "5 0 0" : isCollapsed ? "0 0 72px" : "1 0 0",
@@ -285,8 +284,17 @@ export default function ServicesSection() {
                   }
                 }}
               >
+                <button
+                  type="button"
+                  className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-violet-300"
+                  aria-label={svc.label}
+                  aria-expanded={isActive}
+                  aria-controls={`service-desktop-${svc.id}`}
+                  onClick={() => setActiveId(isActive ? null : svc.id)}
+                />
                 {/* ── DEFAULT STATE: image + label at bottom ── */}
                 <div
+                  aria-hidden={isActive}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -415,6 +423,9 @@ export default function ServicesSection() {
 
                 {/* ── EXPANDED STATE: content left + video right ── */}
                 <div
+                  id={`service-desktop-${svc.id}`}
+                  aria-hidden={!isActive}
+                  inert={!isActive}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -449,7 +460,7 @@ export default function ServicesSection() {
                         color: "#ffffff",
                         lineHeight: 1.15,
                         marginBottom: "0.75rem",
-                        whiteSpace: "nowrap",
+                        whiteSpace: "normal",
                       }}
                     >
                       {svc.label}
@@ -500,7 +511,7 @@ export default function ServicesSection() {
                               fontFamily: '"PP Neue Montreal", sans-serif',
                               fontSize: "0.8rem",
                               color: "rgba(255,255,255,0.7)",
-                              whiteSpace: "nowrap",
+                              whiteSpace: "normal",
                             }}
                           >
                             {item}
@@ -558,13 +569,12 @@ export default function ServicesSection() {
         </div>
 
         {/* Mobile: Vertical Accordion */}
-        <div className="flex md:hidden flex-col gap-3">
+        <div className="flex lg:hidden flex-col gap-3">
           {services.map((svc) => {
             const isActive = activeId === svc.id;
             return (
               <div
                 key={svc.id}
-                onClick={() => setActiveId(isActive ? null : svc.id)}
                 style={{
                   backgroundColor: "rgba(255,255,255,0.03)",
                   border: `1px solid ${isActive ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.08)"}`,
@@ -574,8 +584,14 @@ export default function ServicesSection() {
                 }}
               >
                 {/* Header row */}
-                <div
+                <button
+                  type="button"
+                  aria-expanded={isActive}
+                  aria-controls={`service-mobile-${svc.id}`}
+                  onClick={() => setActiveId(isActive ? null : svc.id)}
                   style={{
+                    width: "100%",
+                    textAlign: "left",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -627,11 +643,10 @@ export default function ServicesSection() {
                   >
                     +
                   </span>
-                </div>
+                </button>
 
                 {/* Expandable body */}
-                {isActive && (
-                  <div style={{ padding: "0 1.5rem 1.5rem" }}>
+                  <div id={`service-mobile-${svc.id}`} hidden={!isActive} style={{ padding: "0 1.5rem 1.5rem" }}>
                     {/* Image */}
                     <div
                       style={{
@@ -690,7 +705,6 @@ export default function ServicesSection() {
                       ))}
                     </div>
                   </div>
-                )}
               </div>
             );
           })}
