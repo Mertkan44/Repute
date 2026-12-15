@@ -1,8 +1,10 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import GradientCanvas from './GradientCanvas'
+import dynamic from 'next/dynamic'
+import { useMedia } from '@/hooks/useMedia'
 import { useLanguage } from '@/lib/LanguageContext'
+
+const GradientCanvas = dynamic(() => import('./GradientCanvas'), { ssr: false })
 
 type Segment = { text: string; weight: 'light' | 'semi' }
 type Phrase = { en: Segment[][]; fr: Segment[][] }
@@ -55,6 +57,8 @@ const bottomBar = {
 
 export default function Hero() {
   const { lang } = useLanguage()
+  const desktopMotion = useMedia('(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)')
+  const animate = useMedia('(prefers-reduced-motion: no-preference)')
   const [index, setIndex] = useState(0)
   const cursorRef = useRef({
     x: typeof window !== 'undefined' ? window.innerWidth * 0.72 : 900,
@@ -67,6 +71,7 @@ export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
+    if (!desktopMotion) return
     const move = (e: MouseEvent) => {
       cursorRef.current = { x: e.clientX, y: e.clientY }
       if (!hasMouse) setHasMouse(true)
@@ -79,9 +84,10 @@ export default function Hero() {
       window.removeEventListener('mousemove', move)
       window.removeEventListener('resize', resize)
     }
-  }, [hasMouse])
+  }, [hasMouse, desktopMotion])
 
   useEffect(() => {
+    if (!desktopMotion) return
     let raf = 0
     let lastScrollY = -1
     let lastVisible: boolean | null = null
@@ -146,15 +152,16 @@ export default function Hero() {
       if (raf) cancelAnimationFrame(raf)
       io?.disconnect()
     }
-  }, [])
+  }, [desktopMotion])
 
   const { x, y, lx, ly, scrollY, isHeroVisible } = pointer
 
 
   useEffect(() => {
+    if (!animate) return
     const id = setInterval(() => setIndex((i) => (i + 1) % phrases.length), 10000)
     return () => clearInterval(id)
-  }, [])
+  }, [animate])
 
 
   const LENS_SIZE = 260
@@ -182,7 +189,7 @@ export default function Hero() {
   /* The lens is a pointer-driven effect; on touch it either never fires or
      sticks wherever the last tap landed, so it is off below the md breakpoint. */
   const lensActive =
-    viewport.w >= 768 &&
+    desktopMotion && viewport.w >= 768 &&
     isHeroVisible &&
     hasMouse &&
     y > 110 &&
@@ -195,7 +202,8 @@ export default function Hero() {
   return (
     <section ref={sectionRef} className="relative min-h-screen w-full overflow-hidden bg-black flex flex-col">
       {/* WebGL gradient canvas */}
-      <GradientCanvas mouseRef={cursorRef} />
+      <div aria-hidden="true" className="hero-violet absolute inset-0" />
+      {desktopMotion && <GradientCanvas mouseRef={cursorRef} />}
 
       {/* Grain — overlay pass */}
       <div
@@ -231,15 +239,15 @@ export default function Hero() {
         >
           <div>
             <p className="text-white/90 text-sm tracking-tight font-medium">{bottomBar[lang][0][0]}</p>
-            <p className="text-white/50 text-sm tracking-tight">{bottomBar[lang][0][1]}</p>
+            <p className="text-white/75 text-sm tracking-tight">{bottomBar[lang][0][1]}</p>
           </div>
           <div className="hidden md:block text-center">
             <p className="text-white/90 text-sm tracking-tight font-medium">{bottomBar[lang][1][0]}</p>
-            <p className="text-white/50 text-sm tracking-tight">{bottomBar[lang][1][1]}</p>
+            <p className="text-white/75 text-sm tracking-tight">{bottomBar[lang][1][1]}</p>
           </div>
           <div className="text-right">
             <p className="text-white/90 text-sm tracking-tight font-medium">{bottomBar[lang][2][0]}</p>
-            <p className="text-white/50 text-sm tracking-tight">{bottomBar[lang][2][1]}</p>
+            <p className="text-white/75 text-sm tracking-tight">{bottomBar[lang][2][1]}</p>
           </div>
         </div>
       </div>
@@ -256,7 +264,7 @@ export default function Hero() {
             : undefined
         }
       >
-        <h1 key={`${lang}-${index}`} className="text-center phrase-enter">
+        <h1 key={`${lang}-${index}`} className={index ? 'text-center phrase-enter' : 'text-center'}>
           {renderPhrase(phrases[index][lang])}
         </h1>
       </div>
@@ -316,16 +324,9 @@ export default function Hero() {
         )
       })()}
 
-      {/* Scroll arrow */}
-      <div className="absolute bottom-8 right-8 z-10 pointer-events-none">
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="text-white/60 text-2xl font-light"
-        >
-          ↓
-        </motion.div>
-      </div>
+      <a href="#work" className="hero-work absolute z-20 left-1/2 -translate-x-1/2 rounded-full border border-white/50 px-5 py-3 text-sm text-white hover:bg-white hover:text-black focus-visible:outline-2 whitespace-nowrap">
+        {lang === 'fr' ? 'Voir les projets' : 'View work'} <span aria-hidden="true" className="ml-2">↓</span>
+      </a>
 
       {/* Glass lens visual (glassmorphism) */}
       {lensActive && (

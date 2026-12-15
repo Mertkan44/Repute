@@ -1,23 +1,13 @@
 'use client'
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
 
 export type Lang = 'en' | 'fr'
+const LanguageContext = createContext<Lang>('en')
 
-const LanguageContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({
-  lang: 'en',
-  setLang: () => {},
-})
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>('en')
-
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
-
-  return <LanguageContext.Provider value={{ lang, setLang }}>{children}</LanguageContext.Provider>
+export function LanguageProvider({ children, lang }: { children: ReactNode; lang: Lang }) {
+  return <LanguageContext.Provider value={lang}>{children}</LanguageContext.Provider>
 }
 
 export function useLanguage() {
-  return useContext(LanguageContext)
+  return { lang: useContext(LanguageContext) }
 }

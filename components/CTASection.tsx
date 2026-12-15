@@ -81,7 +81,7 @@ export default function CTASection() {
             fontFamily: '"PP Supply Mono", monospace',
             fontSize: "0.72rem",
             letterSpacing: "0.15em",
-            color: "rgba(0,0,0,0.45)",
+            color: "#635e59",
             textTransform: "uppercase",
             marginBottom: "1.5rem",
           }}
@@ -113,7 +113,7 @@ export default function CTASection() {
             fontFamily: '"PP Neue Montreal", sans-serif',
             fontWeight: 400,
             fontSize: "1.1rem",
-            color: "rgba(0,0,0,0.55)",
+            color: "#635e59",
             lineHeight: 1.65,
             marginBottom: "3rem",
             maxWidth: "500px",

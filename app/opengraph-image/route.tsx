@@ -2,11 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 
-export const alt = 'RÉPUTÉ — Social media, strategy and content.';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const dynamic = 'force-static'
+const size = { width: 1200, height: 630 }
 
-export default async function OpenGraphImage() {
+export async function GET() {
   const wordmark = await readFile(join(process.cwd(), 'public/images/logo-repute-white.png'));
 
   return new ImageResponse(

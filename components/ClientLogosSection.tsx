@@ -57,7 +57,7 @@ export default function ClientLogosSection() {
               fontFamily: '"PP Supply Mono", monospace',
               fontSize: "0.72rem",
               letterSpacing: "0.1em",
-              color: "rgb(153, 153, 153)",
+              color: "#635e59",
               margin: 0,
             }}
           >
@@ -74,7 +74,7 @@ export default function ClientLogosSection() {
             <path
               d="M 3.44 0.149 L 1.85 1.655 C 1.64 1.854 1.64 2.177 1.85 2.376 L 4.711 5.085 C 4.823 5.192 4.743 5.374 4.584 5.374 L 0.538 5.374 C 0.241 5.374 0 5.602 0 5.884 L 0 8.014 C 0 8.296 0.241 8.524 0.538 8.524 L 4.584 8.524 C 4.744 8.524 4.823 8.706 4.711 8.813 L 1.85 11.522 C 1.64 11.721 1.64 12.044 1.85 12.243 L 3.441 13.749 C 3.651 13.948 3.992 13.948 4.202 13.749 L 10.99 7.321 C 11.2 7.122 11.2 6.8 10.991 6.601 L 4.202 0.15 C 3.992 -0.05 3.65 -0.05 3.44 0.149 Z"
               transform="translate(1.579 -1.315) rotate(90 5.5 7)"
-              fill="rgb(153, 153, 153)"
+              fill="#635e59"
             />
           </svg>
         </div>
@@ -90,7 +90,7 @@ export default function ClientLogosSection() {
       >
         {/* Left fade mask — narrow on phones so it doesn't wash out the strip */}
         <div
-          className="w-12 md:w-[200px]"
+          className="marquee-fade w-12 md:w-[200px]"
           style={{
             position: "absolute",
             left: 0,
@@ -104,7 +104,7 @@ export default function ClientLogosSection() {
         />
         {/* Right fade mask — narrow on phones so it doesn't wash out the strip */}
         <div
-          className="w-12 md:w-[200px]"
+          className="marquee-fade w-12 md:w-[200px]"
           style={{
             position: "absolute",
             right: 0,

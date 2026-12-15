@@ -1,5 +1,6 @@
 "use client";
 
+import { useMedia } from "@/hooks/useMedia";
 import { useState } from "react";
 import Image from "next/image";
 import { useLanguage, Lang } from "@/lib/LanguageContext";
@@ -9,13 +10,13 @@ const intro = {
     tag: "[ Services & Expertise ]",
     heading: "Digital Marketing Powerhouse",
     body: "Marketing works best when every touchpoint tells the same story. We build strategic communication systems that make your brand feel consistent wherever people meet it. On social media, through creators, in ads, or in conversation. Different channels. Different formats. One clear message people remember, trust, and act on.",
-    cta: "LEARN MORE →",
+    cta: "START A PROJECT →",
   },
   fr: {
     tag: "[ Nos Expertises ]",
     heading: "Là Où Les Marques Grandissent",
     body: "Le marketing est plus efficace lorsque chaque point de contact raconte la même histoire. Nous concevons des systèmes de communication stratégiques qui rendent votre marque cohérente, partout où elle rencontre son public. Sur les réseaux sociaux, à travers les créateurs de contenu, dans vos campagnes publicitaires ou au détour d'une conversation. Des canaux différents. Des formats différents. Un seul message, clair, que l'on retient, auquel on croit, et qui donne envie d'agir.",
-    cta: "EN SAVOIR PLUS →",
+    cta: "DÉMARRER UN PROJET →",
   },
 };
 
@@ -145,6 +146,7 @@ export default function ServicesSection() {
   const [readyId, setReadyId] = useState<string | null>(null);
   const { lang } = useLanguage();
   const t = intro[lang];
+  const motion = useMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
   const services = getServices(lang);
 
   return (
@@ -210,7 +212,7 @@ export default function ServicesSection() {
 
           <div style={{ flexShrink: 0, paddingTop: "0.5rem" }}>
             <a
-              href="#cta"
+              href="#quote"
               style={{
                 fontFamily: '"PP Supply Mono", monospace',
                 fontWeight: 400,
@@ -338,7 +340,7 @@ export default function ServicesSection() {
                         {/* Hover preview — mounts only on hover, sits directly over
                             the still with identical geometry so there is no jump.
                             The opaque fill gives `screen` a backdrop to blend onto. */}
-                        {hoveredId === svc.id && !isActive && (
+                        {motion && hoveredId === svc.id && !isActive && (
                           <div
                             style={{
                               position: "absolute",
@@ -539,7 +541,8 @@ export default function ServicesSection() {
                       justifyContent: "center",
                     }}
                   >
-                    {isActive && (
+                    {isActive && !motion && <Image src={svc.image} alt="" fill sizes="33vw" style={{ objectFit: "contain" }} />}
+                    {isActive && motion && (
                       <video
                         autoPlay
                         loop

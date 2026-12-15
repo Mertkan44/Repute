@@ -1,5 +1,6 @@
 "use client";
 
+import { useMedia } from "@/hooks/useMedia";
 import { useEffect, useRef, useState } from "react";
 
 type TopoArc = number[][];
@@ -167,6 +168,8 @@ export default function GlobeComponent({
   size,
   ratio = 1,
 }: { size?: number; ratio?: number } = {}) {
+  const draw = useRef<(() => void) | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   /* Rendered at a fixed 800px before, which is over twice the width of a phone
@@ -181,15 +184,7 @@ export default function GlobeComponent({
   const coastRef = useRef<number[][][]>([]);
   const gratRef = useRef(graticule());
 
-  /* Load coastline outlines */
-  useEffect(() => {
-    fetch("https://unpkg.com/world-atlas@2.0.2/land-110m.json")
-      .then((r) => r.json())
-      .then((t: Topology) => {
-        coastRef.current = decodeTopo(t, "land");
-      })
-      .catch(() => {});
-  }, []);
+  const motion = useMedia("(prefers-reduced-motion: no-preference)");
 
   /* Track the parent's width when no explicit size is given, so the globe fills
      its card on phones instead of overflowing it. */
@@ -241,10 +236,15 @@ export default function GlobeComponent({
       }
     };
 
+    let loaded = false;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           visible = e.isIntersecting;
+          if (visible && !loaded) {
+            loaded = true;
+            void load().catch(() => { if (!dead) setUnavailable(true); });
+          }
           if (visible) start();
           else stop();
         }
@@ -253,8 +253,10 @@ export default function GlobeComponent({
     );
     io.observe(canvas);
 
-    import("cobe").then((mod) => {
+    const load = async () => {
+      const [mod, land] = await Promise.all([import("cobe"), import("world-atlas/land-110m.json")]);
       if (dead) return;
+      coastRef.current = decodeTopo(land.default as unknown as Topology, "land");
       const globe = (mod as CobeModule).default(canvas, {
         devicePixelRatio: 2,
         width: SZ * 2,
@@ -276,7 +278,7 @@ export default function GlobeComponent({
           raf = 0;
           return;
         }
-        if (!ptrRef.current) phiRef.current += 0.002;
+        if (motion && !ptrRef.current) phiRef.current += 0.002;
         globe.update({ phi: phiRef.current, theta: thetaRef.current });
 
         /* overlay */
@@ -285,8 +287,9 @@ export default function GlobeComponent({
         if (coastRef.current.length)
           drawLines(overlayCtx, coastRef.current, phiRef.current, thetaRef.current, SZ, "rgba(255,255,255,0.25)", 0.8, true);
 
-        raf = requestAnimationFrame(tickFn!);
+        raf = motion ? requestAnimationFrame(tickFn!) : 0;
       };
+      draw.current = start;
       if (visible) start();
 
       (canvas as KillableCanvas).__kill = () => {
@@ -294,15 +297,18 @@ export default function GlobeComponent({
         stop();
         globe.destroy();
       };
-    });
+    };
 
     return () => {
       dead = true;
       io.disconnect();
+      draw.current = null;
       stop();
       (canvas as KillableCanvas).__kill?.();
     };
-  }, [box]);
+  }, [box, motion]);
+
+  if (unavailable) return <span className="text-white/80">Istanbul · 41° N, 29° E</span>;
 
   return (
     <div style={{ position: "relative", width: box, height: box }}>
@@ -330,6 +336,7 @@ export default function GlobeComponent({
           const dy = e.clientY - ptrRef.current.y;
           /* Raising phi moves the surface right, so a rightward drag adds to it —
              the previous subtraction made the globe fight the pointer. */
+          if (!motion) draw.current?.();
           phiRef.current += dx * 0.005;
           thetaRef.current = Math.max(
             -1,

@@ -239,7 +239,7 @@ export default function Footer() {
                 rather than one long stack; the four-track layout takes over at md. */}
             {Object.values(footerLinks).map((col) => (
               <div key={col.title} className="min-w-0">
-                <h4
+                <h3
                   style={{
                     fontFamily: '"PP Neue Montreal", sans-serif',
                     fontWeight: 600,
@@ -249,7 +249,7 @@ export default function Footer() {
                   }}
                 >
                   {col.title}
-                </h4>
+                </h3>
                 <ul
                   style={{
                     listStyle: "none",

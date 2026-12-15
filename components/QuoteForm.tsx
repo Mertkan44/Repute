@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { serviceIds as SERVICE_IDS, limits } from "@/lib/enquiry";
+import { track } from "@/lib/events";
 import { useLanguage } from "@/lib/LanguageContext";
 
-const ACCENT = "#D4410B";
+const ACCENT = "#BC390A";
 
 const copy = {
   en: {
     sectionLabel: "[ START A PROJECT ] ↓",
     heading: "Let's build your growth.",
-    body: "Tell us what you're working on and where you want to take it. Use the form to prepare an email to our team.",
+    body: "Tell us what you're working on and where you want to take it. Send your brief directly to our team.",
     cards: {
       emailLabel: "Email",
       studioLabel: "Studio",
@@ -27,16 +29,19 @@ const copy = {
       optional: "Optional",
     },
     servicePlaceholder: "Select a service",
-    services: ["Social Media Strategy", "Influencer Projects", "Performance Marketing", "Professional Video Production", "Other"],
-    submit: "Open email draft",
-    emailSubject: "Project enquiry",
-    draftHelp: "This opens a draft in your default email app. Review it there and press Send to email us. Your form entries stay here.",
-    draftFallback: "If no email app opens, email us directly:",
+    services: ["Social Media Strategy", "Influencer Projects", "Performance Marketing", "Video Production", "Other"],
+    submit: "Send enquiry",
+    sending: "Sending…",
+    success: "Thank you. We received your enquiry.",
+    error: "We couldn’t confirm your enquiry. Try again or email us directly.",
+    invalid: "Check your name, email and phone number (at least 7 digits).",
+    help: "We store your details privately to respond to your project enquiry.",
+    fallback: "Prefer email?",
   },
   fr: {
     sectionLabel: "[ DÉMARRER UN PROJET ] ↓",
     heading: "Construisons votre croissance.",
-    body: "Dites-nous sur quoi vous travaillez et où vous voulez aller. Utilisez ce formulaire pour préparer un e-mail à notre équipe.",
+    body: "Dites-nous sur quoi vous travaillez et où vous voulez aller. Envoyez votre brief directement à notre équipe.",
     cards: {
       emailLabel: "E-mail",
       studioLabel: "Studio",
@@ -58,38 +63,20 @@ const copy = {
       "Stratégie Social Media",
       "Projets d'Influence",
       "Marketing de la Performance",
-      "Production vidéo professionnelle",
+      "Production vidéo",
       "Autre",
     ],
-    submit: "Ouvrir le brouillon",
-    emailSubject: "Demande de projet",
-    draftHelp: "Un brouillon s’ouvre dans votre application de messagerie par défaut. Vérifiez-le puis cliquez sur Envoyer dans cette application. Vos saisies restent dans ce formulaire.",
-    draftFallback: "Si aucune application ne s’ouvre, écrivez-nous directement :",
+    submit: "Envoyer la demande",
+    sending: "Envoi en cours…",
+    success: "Merci. Nous avons reçu votre demande.",
+    error: "Envoi non confirmé. Réessayez ou écrivez-nous directement.",
+    invalid: "Vérifiez votre nom, votre e-mail et votre téléphone (7 chiffres minimum).",
+    help: "Nous conservons vos coordonnées de manière confidentielle pour répondre à votre demande.",
+    fallback: "Vous préférez écrire par e-mail ?",
   },
 };
 
 const EMAIL = "hello@wearerepute.com";
-const SERVICE_IDS = ["social", "influencer", "performance", "production", "other"] as const;
-
-function buildEmailDraft(formData: FormData, lang: keyof typeof copy) {
-  const t = copy[lang];
-  const read = (field: string) => String(formData.get(field) ?? "").trim();
-  const serviceIndex = SERVICE_IDS.findIndex((id) => id === read("service"));
-  const service = t.services[serviceIndex] ?? read("service");
-  const subject = `${t.emailSubject} — ${read("name").replace(/[\r\n]+/g, " ")}`;
-  const body = [
-    `${t.fields.name}: ${read("name")}`,
-    `${t.fields.email}: ${read("email")}`,
-    `${t.fields.phone}: ${read("phone")}`,
-    `${t.fields.company}: ${read("company") || "—"}`,
-    `${t.fields.service}: ${service}`,
-    "",
-    `${t.fields.message}:`,
-    read("message") || "—",
-  ].join("\r\n");
-  return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
 const cardStyle: React.CSSProperties = {
   backgroundColor: "rgba(255,255,255,0.04)",
   border: "1px solid rgba(255,255,255,0.08)",
@@ -101,7 +88,7 @@ const monoLabel: React.CSSProperties = {
   fontSize: "0.62rem",
   letterSpacing: "0.14em",
   textTransform: "uppercase",
-  color: "rgba(255,255,255,0.4)",
+  color: "rgba(255,255,255,0.68)",
 };
 
 const inputStyle: React.CSSProperties = {
@@ -140,9 +127,9 @@ function Field({
           marginBottom: "0.5rem",
         }}
       >
-        <span style={{ ...monoLabel, color: "rgba(255,255,255,0.5)" }}>{label}</span>
+        <span style={{ ...monoLabel, color: "rgba(255,255,255,0.68)" }}>{label}</span>
         {hint && (
-          <span style={{ ...monoLabel, fontSize: "0.56rem", color: "rgba(255,255,255,0.22)" }}>
+          <span style={{ ...monoLabel, fontSize: "0.56rem", color: "rgba(255,255,255,0.68)" }}>
             ({hint})
           </span>
         )}
@@ -155,6 +142,9 @@ function Field({
 export default function QuoteForm() {
   const { lang } = useLanguage();
   const t = copy[lang];
+  const [status, setStatus] = useState<"idle" | "pending" | "saved" | "error" | "invalid">("idle");
+  const requestId = useRef("");
+  const started = useRef(false);
   const [revealed, setRevealed] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -198,9 +188,27 @@ export default function QuoteForm() {
     e.currentTarget.style.boxShadow = "none";
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    window.location.href = buildEmailDraft(new FormData(e.currentTarget), lang);
+    if (status === "pending") return;
+    const form = e.currentTarget;
+    requestId.current ||= crypto.randomUUID();
+    const body = { ...Object.fromEntries(new FormData(form)), lang, requestId: requestId.current };
+    setStatus("pending");
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
+      });
+      if (response.status === 400) return setStatus("invalid");
+      if (!response.ok || !(await response.json()).ok) throw new Error("Unconfirmed");
+      form.reset();
+      requestId.current = "";
+      started.current = false;
+      setStatus("saved");
+    } catch {
+      setStatus("error");
+    }
   };
 
   /* Staggered reveal helper */
@@ -239,7 +247,7 @@ export default function QuoteForm() {
             ...monoLabel,
             fontSize: "0.72rem",
             letterSpacing: "0.12em",
-            color: "rgba(255,255,255,0.5)",
+            color: "rgba(255,255,255,0.68)",
             marginBottom: "2rem",
             ...rise(0),
           }}
@@ -269,7 +277,7 @@ export default function QuoteForm() {
             style={{
               fontFamily: '"PP Neue Montreal", sans-serif',
               fontSize: "0.95rem",
-              color: "rgba(255,255,255,0.5)",
+              color: "rgba(255,255,255,0.68)",
               lineHeight: 1.65,
               maxWidth: "420px",
             }}
@@ -364,22 +372,30 @@ export default function QuoteForm() {
               ...rise(3),
             }}
           >
-              <form onSubmit={handleSubmit}>
+              <form method="post" action="/api/enquiries" onSubmit={handleSubmit} onInput={() => {
+                if (!started.current) {
+                  track("form_start", lang);
+                  started.current = true;
+                }
+                if (status !== "pending") setStatus("idle");
+              }}>
+                <fieldset disabled={status === "pending"} className="min-w-0">
+                <input hidden name="website" tabIndex={-1} autoComplete="off" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4 mb-4">
                   <Field label={t.fields.name} htmlFor="quote-name">
-                    <input id="quote-name" name="name" type="text" required autoComplete="name"
+                    <input id="quote-name" name="name" maxLength={limits.name} type="text" required autoComplete="name"
                       style={inputStyle} onFocus={focusOn} onBlur={focusOff} />
                   </Field>
                   <Field label={t.fields.email} htmlFor="quote-email">
-                    <input id="quote-email" name="email" type="email" required autoComplete="email"
+                    <input id="quote-email" name="email" maxLength={limits.email} type="email" required autoComplete="email"
                       style={inputStyle} onFocus={focusOn} onBlur={focusOff} />
                   </Field>
                   <Field label={t.fields.phone} htmlFor="quote-phone">
-                    <input id="quote-phone" name="phone" type="tel" required autoComplete="tel"
+                    <input id="quote-phone" name="phone" maxLength={limits.phone} type="tel" required autoComplete="tel"
                       style={inputStyle} onFocus={focusOn} onBlur={focusOff} />
                   </Field>
                   <Field label={t.fields.company} hint={t.fields.optional} htmlFor="quote-company">
-                    <input id="quote-company" name="company" type="text" autoComplete="organization"
+                    <input id="quote-company" name="company" maxLength={limits.company} type="text" autoComplete="organization"
                       style={inputStyle} onFocus={focusOn} onBlur={focusOff} />
                   </Field>
                 </div>
@@ -402,7 +418,7 @@ export default function QuoteForm() {
 
                 <div className="mb-6">
                   <Field label={t.fields.message} hint={t.fields.optional} htmlFor="quote-message">
-                    <textarea id="quote-message" name="message" rows={4}
+                    <textarea id="quote-message" name="message" maxLength={limits.message} rows={4}
                       style={{ ...inputStyle, resize: "vertical", minHeight: "104px" }}
                       onFocus={focusOn} onBlur={focusOff} />
                   </Field>
@@ -410,7 +426,7 @@ export default function QuoteForm() {
 
                 <button
                   type="submit"
-                  aria-describedby="quote-email-help"
+                  aria-describedby="quote-help"
                   style={{
                     fontFamily: '"PP Supply Mono", monospace',
                     fontSize: "0.72rem",
@@ -436,14 +452,19 @@ export default function QuoteForm() {
                     e.currentTarget.style.boxShadow = "none";
                   }}
                 >
-                  {t.submit}
+                  {status === "pending" ? t.sending : t.submit}
                   <span aria-hidden="true">↗</span>
                 </button>
-                <p id="quote-email-help" style={{ marginTop: "1rem", fontSize: "0.85rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)", maxWidth: "58ch" }}>
-                  {t.draftHelp}
+                </fieldset>
+                <div role="status" aria-live="polite" className="mt-3 text-sm">
+                  {status === "saved" && <p className="text-green-300">{t.success}</p>}
+                  {(status === "error" || status === "invalid") && <p className="text-orange-200">{t[status]}</p>}
+                </div>
+                <p id="quote-help" style={{ marginTop: "1rem", fontSize: "0.85rem", lineHeight: 1.6, color: "rgba(255,255,255,0.65)", maxWidth: "58ch" }}>
+                  {t.help}
                 </p>
-                <p style={{ marginTop: "0.6rem", fontSize: "0.8rem", lineHeight: 1.6, color: "rgba(255,255,255,0.5)" }}>
-                  {t.draftFallback}{" "}<a href={`mailto:${EMAIL}`} style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", overflowWrap: "anywhere" }}>{EMAIL}</a>
+                <p style={{ marginTop: "0.6rem", fontSize: "0.8rem", lineHeight: 1.6, color: "rgba(255,255,255,0.68)" }}>
+                  {t.fallback}{" "}<a href={`mailto:${EMAIL}`} style={{ color: "rgba(255,255,255,0.85)", textDecoration: "underline", overflowWrap: "anywhere" }}>{EMAIL}</a>
                 </p>
               </form>
           </div>

@@ -1,12 +1,13 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useLanguage } from '@/lib/LanguageContext'
 
 function scrollTo(href: string) {
   if (!href.startsWith('#')) return
   const el = document.querySelector(href)
-  if (el) el.scrollIntoView({ behavior: 'smooth' })
+  if (el) el.scrollIntoView({ behavior: 'auto' })
 }
 
 const copy = {
@@ -30,18 +31,14 @@ const linkClass =
   'flex items-center gap-2 text-white/80 text-[11.5px] font-light tracking-[0.14em] uppercase leading-[2.1] hover:text-white transition-colors duration-200 cursor-pointer'
 
 function LangToggle({ className = '' }: { className?: string }) {
-  const { lang, setLang } = useLanguage()
+  const { lang } = useLanguage()
   return (
-    <div className={`flex items-center gap-1.5 text-[11px] font-light tracking-[0.14em] ${className}`}>
-      <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'}
-        className={`transition-colors duration-200 cursor-pointer ${lang === 'en' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
-        EN
-      </button>
-      <span className="text-white/25" aria-hidden="true">/</span>
-      <button type="button" onClick={() => setLang('fr')} aria-pressed={lang === 'fr'}
-        className={`transition-colors duration-200 cursor-pointer ${lang === 'fr' ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
-        FR
-      </button>
+    <div className={`flex items-center gap-1.5 text-[11px] tracking-[0.14em] ${className}`}>
+      <Link href="/" hrefLang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined}
+        className="text-white/75 aria-[current=page]:text-white hover:underline py-2">EN</Link>
+      <span className="text-white/50" aria-hidden="true">/</span>
+      <Link href="/fr" hrefLang="fr" lang="fr" aria-current={lang === 'fr' ? 'page' : undefined}
+        className="text-white/75 aria-[current=page]:text-white hover:underline py-2">FR</Link>
     </div>
   )
 }

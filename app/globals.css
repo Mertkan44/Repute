@@ -2,22 +2,6 @@
 
 @font-face {
   font-family: "Planc";
-  src: url("/fonts/Planc-Thin.woff2") format("woff2");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Planc";
-  src: url("/fonts/Planc-ExtraLight.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Planc";
   src: url("/fonts/Planc-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;
@@ -27,15 +11,7 @@
 @font-face {
   font-family: "Planc";
   src: url("/fonts/Planc-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Planc";
-  src: url("/fonts/Planc-Medium.woff2") format("woff2");
-  font-weight: 500;
+  font-weight: 400 500;
   font-style: normal;
   font-display: swap;
 }
@@ -43,15 +19,7 @@
 @font-face {
   font-family: "Planc";
   src: url("/fonts/Planc-SemiBold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Planc";
-  src: url("/fonts/Planc-Bold.woff2") format("woff2");
-  font-weight: 700;
+  font-weight: 600 700;
   font-style: normal;
   font-display: swap;
 }
@@ -177,4 +145,29 @@ body {
 }
 .phrase-enter {
   animation: phraseEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-violet {
+  background:
+    radial-gradient(ellipse 68% 47% at 0% 65%, #913ddf, #401272 42%, transparent 90%),
+    radial-gradient(ellipse 58% 25% at 42% 30%, #521c8f, transparent 85%), #09070e;
+}
+.hero-work { top: calc(50% + clamp(96px, 10vw, 155px)); }
+@media (max-height: 590px) {
+  #home > section { min-height: 610px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #logo-client .marquee-track {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    justify-items: center;
+    gap: 24px;
+    padding: 0 20px;
+  }
+  #logo-client .marquee-track > div { margin: 0; max-width: 100%; }
+  #logo-client .marquee-track > div[aria-hidden], #logo-client .marquee-fade { display: none; }
+  #cta .fade-up { opacity: 1 !important; transform: none !important; }
 }

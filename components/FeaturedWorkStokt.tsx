@@ -1,6 +1,9 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { workPath } from '@/lib/paths';
+import { track } from '@/lib/events';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,7 +18,7 @@ const coverSizes = {
 const instagramUrl = (film: WorkFilm) => `https://www.instagram.com/reel/${film.id}/`;
 const copy = {
   en: {
-    tag: '[ Selected Projects ]', heading: 'Featured Work', watch: 'Watch project',
+    tag: '[ Selected Projects ]', heading: 'Featured Work', watch: 'Watch project', read: 'View project',
     close: 'Close project', project: 'Selected project',
     previous: 'Previous film', next: 'Next film', loading: 'Loading film…',
     error: 'This film could not be loaded.', retry: 'Try again',
@@ -23,7 +26,7 @@ const copy = {
     results: 'Campaign results', about: 'About the project', chooseFilm: 'Choose a film',
   },
   fr: {
-    tag: '[ Projets Sélectionnés ]', heading: 'Nos Réalisations', watch: 'Voir le projet',
+    tag: '[ Projets Sélectionnés ]', heading: 'Nos Réalisations', watch: 'Voir la vidéo', read: 'Voir le projet',
     close: 'Fermer le projet', project: 'Projet sélectionné',
     previous: 'Film précédent', next: 'Film suivant', loading: 'Chargement du film…',
     error: 'Ce film n’a pas pu être chargé.', retry: 'Réessayer',
@@ -53,26 +56,32 @@ export default function FeaturedWork() {
         </div>
         <div className={styles.grid}>
           {workProjects.map((project, index) => (
-            <button key={project.id} className={`${styles.card} ${project.wide ? styles.wide : styles.narrow}`}
-              aria-label={`${t.watch}: ${project.name}, ${project.category[lang]}${project.results ? `, ${project.results.map((result) => `${result.value[lang]} ${result.label[lang]}`).join(', ')}` : ''}`}
-              aria-haspopup="dialog" onClick={() => setSelection({ project: index, film: 0 })}>
-              <Image src={project.cover} alt="" fill sizes={coverSizes[project.wide ? 'wide' : 'narrow']} className={styles.cover} style={{ objectPosition: project.coverPosition }} />
-              <span className={styles.shade} />
-              <span className={styles.play}><PlayIcon /></span>
-              <span className={styles.cardInfo}>
-                <span className={styles.category}>{project.category[lang]}</span>
-                <span className={styles.brand}>{project.name}</span>
-                {project.results && <span className={styles.cardResults} aria-hidden="true">
-                  {project.results.map((result) => (
-                    <span key={result.label.en}>
-                      <span className={styles.cardResultValue}>{result.value[lang]}</span>
-                      <span className={styles.cardResultLabel}>{result.label[lang]}</span>
-                    </span>
-                  ))}
-                </span>}
-                <span className={styles.watch}>{t.watch} <span aria-hidden="true">↗</span></span>
-              </span>
-            </button>
+            <article key={project.id} className={`${styles.card} ${project.wide ? styles.wide : styles.narrow}`}>
+              <Link href={workPath(lang, project.id)} prefetch={false} className={styles.cardLink}>
+                <Image src={project.cover} alt="" fill sizes={coverSizes[project.wide ? 'wide' : 'narrow']} className={styles.cover} style={{ objectPosition: project.coverPosition }} />
+                <span className={styles.shade} />
+                <span className={styles.cardInfo}>
+                  <span className={styles.category}>{project.category[lang]}</span>
+                  <span className={styles.brand}>{project.name}</span>
+                  {project.results && <span className={styles.cardResults}>
+                    {project.results.map((result) => (
+                      <span key={result.label.en}>
+                        <span className={styles.cardResultValue}>{result.value[lang]}</span>
+                        <span className={styles.cardResultLabel}>{result.label[lang]}</span>
+                      </span>
+                    ))}
+                  </span>}
+                  <span className={styles.watch}>{t.read} <span aria-hidden="true">↗</span></span>
+                </span>
+              </Link>
+              <button type="button" aria-haspopup="dialog" className={styles.play}
+                aria-label={`${t.watch}: ${project.name}`} onClick={() => {
+                  track('project_view', lang, project.id);
+                  setSelection({ project: index, film: 0 });
+                }}>
+                <PlayIcon />
+              </button>
+            </article>
           ))}
         </div>
       </div>
