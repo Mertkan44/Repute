@@ -8,13 +8,13 @@ const label = {
   fr: "( De Mèche )",
 };
 
-// Cut from the RE:PUTE 2026 deck (white-on-black), rendered black here via
-// brightness(0). Heights are tuned per logo so they read at a similar weight.
+// Deck logos are white cutouts. The Usta Dönerci original has a white border,
+// so multiply the monochrome track over the page to blend that border away.
 const logos = [
   { name: "EFES", src: "/images/clients/efes.png", width: 120, height: 40 },
   { name: "TikTok Türkiye", src: "/images/clients/tiktok.png", width: 173, height: 46 },
   { name: "Amasya Et Ürünleri", src: "/images/clients/amasya.png", width: 99, height: 84 },
-  { name: "Garanti BBVA", src: "/images/clients/garanti-bbva.png", width: 211, height: 44 },
+  { name: "Usta Dönerci", src: "/images/clients/usta-donerci.png", width: 134, height: 96, filter: "grayscale(1) contrast(2)" },
   { name: "Beylikdüzü Belediyesi", src: "/images/clients/beylikduzu.png", width: 87, height: 84 },
   { name: "hypers", src: "/images/clients/hypers.png", width: 158, height: 56 },
   { name: "PIN Drinks", src: "/images/clients/pin-drinks.png", width: 151, height: 70 },
@@ -127,6 +127,7 @@ export default function ClientLogosSection() {
             alignItems: "center",
             width: "max-content",
             animation: "marquee-scroll 66s linear infinite",
+            mixBlendMode: "multiply",
           }}
         >
           {[0, 1].map((copy) =>
@@ -140,7 +141,7 @@ export default function ClientLogosSection() {
                   width: `calc(${logo.width}px * var(--logo-scale))`,
                   height: `calc(${logo.height}px * var(--logo-scale))`,
                   flexShrink: 0,
-                  filter: "brightness(0)",
+                  filter: logo.filter ?? "brightness(0)",
                 }}
               >
                 <Image

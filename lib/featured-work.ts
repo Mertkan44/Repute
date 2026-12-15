@@ -12,13 +12,16 @@ export type WorkProject = {
 export const workProjects: WorkProject[] = [
   {
     id: 'amasya', name: 'Amasya Et Ürünleri',
-    category: { en: 'Food content / Recipe films', fr: 'Contenu culinaire / Films recettes' },
+    category: { en: 'UGC PROJECT / RECIPE', fr: 'Projet UGC / Recette' },
     description: {
-      en: 'From a platter to share to a freshly made sandwich. Three short films putting Amasya’s deli range on the table.',
-      fr: 'Une assiette à partager, des sandwichs fraîchement préparés. Trois films courts autour de la gamme de charcuterie Amasya.',
+      en: "For Amasya Et Ürünleri, we created a series of high-production UGC recipes, each one designed to make one simple thing happen: hunger. Layered, crisp, unapologetically indulgent sandwiches, with the brand's gourmet charcuterie right where it belongs, at the center of every bite.\n\nThe internet took a bite back. The videos went viral, and then something even better happened: people started making them at home. Our recipes were recreated and shared by viewers on their own accounts, turning a campaign into a kitchen trend.",
+      fr: "Pour Amasya Et Ürünleri, nous avons créé une série de recettes en format UGC à la réalisation soignée. Chaque vidéo devait tout simplement donner faim. Des sandwichs généreux, croustillants, aux multiples étages, avec la charcuterie fine de la marque au cœur de chaque bouchée.\n\nLes internautes ont mordu à pleines dents. Les vidéos sont devenues virales et la suite a été encore meilleure. Les internautes ont refait nos recettes chez eux et partagé leurs créations sur leurs propres comptes. La campagne est devenue une tendance culinaire.",
     },
     cover: '/work/amasya/cover-selected-v2.webp', coverPosition: '50% 50%', wide: true,
-    results: [{ value: { en: '1.5M+', fr: '1,5M+' }, label: { en: 'Reach', fr: 'Portée' } }],
+    results: [
+      { value: { en: '+1.5M', fr: '+1,5 M' }, label: { en: 'Reach', fr: 'Portée' } },
+      { value: { en: '7.2%', fr: '7,2 %' }, label: { en: 'Engagement rate', fr: 'Taux d’engagement' } },
+    ],
     films: [
       { id: 'DYMptICtWQQ', title: { en: 'Carpaccio, ready to share', fr: 'Le carpaccio à partager' }, src: '/work/amasya/carpaccio.mp4', poster: '/work/amasya/carpaccio.jpg', duration: '0:23' },
       { id: 'DW0v6tmDNBQ', title: { en: 'Two takes on the gourmet sandwich', fr: 'Le sandwich gourmet, deux façons' }, src: '/work/amasya/sandwiches.mp4', poster: '/work/amasya/sandwiches.jpg', duration: '0:38' },
@@ -27,15 +30,15 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: 'cosmetics', name: 'Cosmetics',
-    category: { en: 'Beauty / Performance Marketing', fr: 'Beauté / Marketing de la performance' },
+    category: { en: 'Beauty UGC / Performance Marketing', fr: 'UGC beauté / Marketing à la performance' },
     description: {
-      en: 'A close-up look at the lip and cheek balm, with real application, texture and colour at the centre of the story.',
-      fr: 'Le baume lèvres et joues en gros plan : une application réelle, sa texture et sa couleur au cœur du récit.',
+      en: "Getting attention is the easy part. Turning it into sales is where the real work begins. We produced a series of UGC creatives for Meta ads and performance campaigns. Each one was built to catch the eye in a crowded feed, let the product shine, and turn a moment of curiosity into a purchase.",
+      fr: "Attirer l’attention, c’est facile. La transformer en ventes, c’est là que le vrai travail commence. Nous avons produit une série de contenus UGC pour des publicités Meta et des campagnes à la performance. Chaque création a été pensée pour capter le regard dans un fil d’actualité chargé, mettre le produit en valeur et transformer un instant de curiosité en achat.",
     },
     cover: '/work/unique-natural/cover-selected-v2.webp', coverPosition: '50% 40%', wide: false,
     results: [
-      { value: { en: '−50%', fr: '−50%' }, label: { en: 'Lower CPC', fr: 'Baisse du CPC' } },
-      { value: { en: '+20%', fr: '+20%' }, label: { en: 'Increase in ROI', fr: 'Hausse du ROI' } },
+      { value: { en: '−58%', fr: '−58 %' }, label: { en: 'Lower CPC', fr: 'Baisse du CPC' } },
+      { value: { en: '+24%', fr: '+24 %' }, label: { en: 'Increase in ROI', fr: 'Hausse du ROI' } },
     ],
     films: [
       { id: 'C_vDjxfIOmZ', title: { en: 'Lip & cheek, in real life', fr: 'Lèvres et joues, en vrai' }, src: '/work/unique-natural/lip-and-cheek.mp4', poster: '/work/unique-natural/lip-and-cheek.jpg', duration: '0:44' },
@@ -43,10 +46,10 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: 'nutbo', name: 'Nutbo',
-    category: { en: 'Professional Video Production', fr: 'Production vidéo professionnelle' },
+    category: { en: 'Video Production', fr: 'Production vidéo' },
     description: {
-      en: 'Professional product and recipe shoots for Nutbo’s sauce range, from dessert close-ups to the finishing pour.',
-      fr: 'Tournages professionnels de produits et de recettes pour Nutbo : gros plans gourmands et mise en scène de sa gamme de sauces.',
+      en: "We produced a series of professional videos that put the sauces center stage: the glossy pour, the rich drizzle, the way each one turns a simple dessert into something special. Every shot was designed to capture three things: the flavor you can almost taste through the screen, the texture you want to reach out and touch, and the variety that offers something for every sweet tooth.",
+      fr: "Nous avons réalisé une série de vidéos professionnelles où les sauces tiennent le premier rôle. On y voit la brillance de la sauce qui coule, l’onctuosité d’un filet de nappage et la façon dont chacune transforme un dessert tout simple en une création unique. Chaque plan donne à voir la saveur que l’on devine presque à travers l’écran, la texture que l’on a envie de toucher et la variété des sauces qui fait le bonheur de tous les gourmands.",
     },
     cover: '/work/nutbo/cover-ivory-v4.webp', coverPosition: '50% 50%', wide: false,
     films: [
@@ -57,10 +60,10 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: 'zambo', name: 'Zambo',
-    category: { en: 'Professional Video Production', fr: 'Production vidéo professionnelle' },
+    category: { en: 'Video Production', fr: 'Production vidéo' },
     description: {
-      en: 'Professional food and product shoots for Zambo, showcasing its waffle and crêpe sauces through two recipe films.',
-      fr: 'Tournages professionnels culinaires et produits pour Zambo, avec deux films recettes mettant en valeur ses sauces pour gaufres et crêpes.',
+      en: "We produced commercial videos for Zambo's dessert sauces, from the retail range to the 10 kg tins made for professional kitchens and businesses. Our aim was to translate the brand's standards into visuals: precise lighting, clean compositions and a polished finish that tell viewers they are looking at a product made by professionals, for professionals. The videos proved especially powerful on the B2B side, bringing the brand a wave of new business customers.",
+      fr: "Nous avons réalisé des films publicitaires pour les sauces dessert de Zambo, de la gamme grand public aux bidons de 10 kg destinés aux cuisines professionnelles et aux entreprises. Pour traduire en images les exigences de la marque, nous avons soigné la lumière, épuré les compositions et peaufiné chaque détail. Le résultat montre un produit conçu par des professionnels pour des professionnels. Les vidéos ont été particulièrement efficaces en B2B et ont attiré de nombreux nouveaux clients professionnels.",
     },
     cover: '/work/zambo/cover-selected-v2.webp', coverPosition: '70% 50%', wide: true,
     films: [

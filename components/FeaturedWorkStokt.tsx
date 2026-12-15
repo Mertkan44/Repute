@@ -16,7 +16,7 @@ const instagramUrl = (film: WorkFilm) => `https://www.instagram.com/reel/${film.
 const copy = {
   en: {
     tag: '[ Selected Projects ]', heading: 'Featured Work', watch: 'Watch project',
-    films: 'films', film: 'film', close: 'Close project', project: 'Selected project',
+    close: 'Close project', project: 'Selected project',
     previous: 'Previous film', next: 'Next film', loading: 'Loading film…',
     error: 'This film could not be loaded.', retry: 'Try again',
     instagram: 'View original on Instagram', newTab: 'opens in a new tab',
@@ -24,7 +24,7 @@ const copy = {
   },
   fr: {
     tag: '[ Projets Sélectionnés ]', heading: 'Nos Réalisations', watch: 'Voir le projet',
-    films: 'films', film: 'film', close: 'Fermer le projet', project: 'Projet sélectionné',
+    close: 'Fermer le projet', project: 'Projet sélectionné',
     previous: 'Film précédent', next: 'Film suivant', loading: 'Chargement du film…',
     error: 'Ce film n’a pas pu être chargé.', retry: 'Réessayer',
     instagram: 'Voir l’original sur Instagram', newTab: 's’ouvre dans un nouvel onglet',
@@ -54,11 +54,10 @@ export default function FeaturedWork() {
         <div className={styles.grid}>
           {workProjects.map((project, index) => (
             <button key={project.id} className={`${styles.card} ${project.wide ? styles.wide : styles.narrow}`}
-              aria-label={`${t.watch}: ${project.name}, ${project.films.length} ${project.films.length === 1 ? t.film : t.films}${project.results ? `, ${project.results.map((result) => `${result.value[lang]} ${result.label[lang]}`).join(', ')}` : ''}`}
+              aria-label={`${t.watch}: ${project.name}, ${project.category[lang]}${project.results ? `, ${project.results.map((result) => `${result.value[lang]} ${result.label[lang]}`).join(', ')}` : ''}`}
               aria-haspopup="dialog" onClick={() => setSelection({ project: index, film: 0 })}>
               <Image src={project.cover} alt="" fill sizes={coverSizes[project.wide ? 'wide' : 'narrow']} className={styles.cover} style={{ objectPosition: project.coverPosition }} />
               <span className={styles.shade} />
-              <span className={styles.count}>{String(project.films.length).padStart(2, '0')} {project.films.length === 1 ? t.film : t.films}</span>
               <span className={styles.play}><PlayIcon /></span>
               <span className={styles.cardInfo}>
                 <span className={styles.category}>{project.category[lang]}</span>
@@ -143,7 +142,6 @@ function ProjectGallery({ projectIndex, filmIndex, onSelect, onClose, reducedMot
         <section className={styles.projectSummary} aria-labelledby="work-gallery-heading">
           <p className={styles.eyebrow}>{project.category[lang]}</p>
           <h3 id="work-gallery-heading" className={styles.projectTitle}>{project.name}</h3>
-          <p className={styles.deliverables}>{String(project.films.length).padStart(2, '0')} {project.films.length === 1 ? t.film : t.films}</p>
           {project.results && <section className={styles.outcomes} aria-label={t.results}>
             <p className={styles.eyebrow}>{t.results}</p>
             <dl className={styles.results}>
@@ -181,7 +179,9 @@ function ProjectGallery({ projectIndex, filmIndex, onSelect, onClose, reducedMot
         </div>
         <div className={styles.projectNotes}>
           <p className={styles.eyebrow}>{t.about}</p>
-          <p className={styles.description}>{project.description[lang]}</p>
+          {project.description[lang].split('\n\n').map((paragraph) => (
+            <p key={paragraph} className={styles.description}>{paragraph}</p>
+          ))}
           <a className={styles.instagramLink} href={instagramUrl(film)} target="_blank" rel="noopener noreferrer"
             aria-label={`${t.instagram}: ${film.title[lang]} (${t.newTab})`} onClick={() => videoRef.current?.pause()}>
             {t.instagram}<span aria-hidden="true">↗</span>
