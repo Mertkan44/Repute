@@ -1,8 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
-import { workPath } from '@/lib/paths';
 import { track } from '@/lib/events';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -18,16 +16,16 @@ const coverSizes = {
 const instagramUrl = (film: WorkFilm) => `https://www.instagram.com/reel/${film.id}/`;
 const copy = {
   en: {
-    tag: '[ Selected Projects ]', heading: 'Featured Work', watch: 'Watch project', read: 'View project',
-    close: 'Close project', project: 'Selected project',
+    tag: '[ Selected Projects ]', heading: 'Featured Work', watch: 'View project',
+    close: 'Close project',
     previous: 'Previous film', next: 'Next film', loading: 'Loading film…',
     error: 'This film could not be loaded.', retry: 'Try again',
     instagram: 'View original on Instagram', newTab: 'opens in a new tab',
     results: 'Campaign results', about: 'About the project', chooseFilm: 'Choose a film',
   },
   fr: {
-    tag: '[ Projets Sélectionnés ]', heading: 'Nos Réalisations', watch: 'Voir la vidéo', read: 'Voir le projet',
-    close: 'Fermer le projet', project: 'Projet sélectionné',
+    tag: '[ Projets Sélectionnés ]', heading: 'Nos Réalisations', watch: 'Voir le projet',
+    close: 'Fermer le projet',
     previous: 'Film précédent', next: 'Film suivant', loading: 'Chargement du film…',
     error: 'Ce film n’a pas pu être chargé.', retry: 'Réessayer',
     instagram: 'Voir l’original sur Instagram', newTab: 's’ouvre dans un nouvel onglet',
@@ -56,10 +54,16 @@ export default function FeaturedWork() {
         </div>
         <div className={styles.grid}>
           {workProjects.map((project, index) => (
-            <article key={project.id} className={`${styles.card} ${project.wide ? styles.wide : styles.narrow}`}>
-              <Link href={workPath(lang, project.id)} prefetch={false} className={styles.cardLink}>
+            <button type="button" key={project.id} aria-haspopup="dialog"
+              className={`${styles.card} ${project.wide ? styles.wide : styles.narrow}`}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                track('project_view', lang, project.id);
+                setSelection({ project: index, film: 0 });
+              }}>
                 <Image src={project.cover} alt="" fill sizes={coverSizes[project.wide ? 'wide' : 'narrow']} className={styles.cover} style={{ objectPosition: project.coverPosition }} />
                 <span className={styles.shade} />
+                <span className={styles.play}><PlayIcon /></span>
                 <span className={styles.cardInfo}>
                   <span className={styles.category}>{project.category[lang]}</span>
                   <span className={styles.brand}>{project.name}</span>
@@ -71,17 +75,9 @@ export default function FeaturedWork() {
                       </span>
                     ))}
                   </span>}
-                  <span className={styles.watch}>{t.read} <span aria-hidden="true">↗</span></span>
+                  <span className={styles.watch}>{t.watch} <span aria-hidden="true">→</span></span>
                 </span>
-              </Link>
-              <button type="button" aria-haspopup="dialog" className={styles.play}
-                aria-label={`${t.watch}: ${project.name}`} onClick={() => {
-                  track('project_view', lang, project.id);
-                  setSelection({ project: index, film: 0 });
-                }}>
-                <PlayIcon />
-              </button>
-            </article>
+            </button>
           ))}
         </div>
       </div>
@@ -144,26 +140,23 @@ function ProjectGallery({ projectIndex, filmIndex, onSelect, onClose, reducedMot
         if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); changeFilm(event.key === 'ArrowRight' ? 1 : -1); }
       }}>
       <header className={styles.galleryHeader}>
-        <span className={styles.eyebrow}><span className={styles.projectDot} aria-hidden="true" />{t.project}</span>
+        <div>
+          <p className={styles.eyebrow}>{project.category[lang]}</p>
+          <h3 id="work-gallery-heading" className={styles.projectTitle}>{project.name}</h3>
+        </div>
         <button autoFocus className={styles.close} aria-label={t.close} onClick={close}>✕</button>
       </header>
       <div className={styles.galleryBody}>
-        <section className={styles.projectSummary} aria-labelledby="work-gallery-heading">
-          <p className={styles.eyebrow}>{project.category[lang]}</p>
-          <h3 id="work-gallery-heading" className={styles.projectTitle}>{project.name}</h3>
-          {project.results && <section className={styles.outcomes} aria-label={t.results}>
-            <p className={styles.eyebrow}>{t.results}</p>
-            <dl className={styles.results}>
-              {project.results.map((result) => (
-                <div key={result.label.en}>
-                  <dt>{result.label[lang]}</dt>
-                  <dd>{result.value[lang]}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>}
-        </section>
         <div className={styles.mediaColumn}>
+          {project.films.length > 1 && <div className={styles.playlist} role="group" aria-label={t.chooseFilm}>
+            {project.films.map((item, index) => (
+              <button key={item.id} className={styles.playlistItem} aria-pressed={filmIndex === index}
+                aria-label={`${item.title[lang]}, ${item.duration}`} onClick={() => selectFilm(index)}>
+                <span className={styles.thumbnail}><Image src={item.poster} alt="" fill sizes="44px" /></span>
+                <span className={styles.playlistText}><span>{item.title[lang]}</span><small>{item.duration}</small></span>
+              </button>
+            ))}
+          </div>}
           <div className={styles.stage}>
             <FilmPlayer key={film.id} film={film} title={film.title[lang]} t={t} reducedMotion={reducedMotion}
               videoRef={videoRef} muted={muted} onMutedChange={setMuted} />
@@ -176,18 +169,20 @@ function ProjectGallery({ projectIndex, filmIndex, onSelect, onClose, reducedMot
               <button aria-label={t.next} onClick={() => changeFilm(1)}>→</button>
             </div>}
           </div>
-          {project.films.length > 1 && <div className={styles.playlist} role="group" aria-label={t.chooseFilm}>
-            {project.films.map((item, index) => (
-              <button key={item.id} className={styles.playlistItem} aria-pressed={filmIndex === index}
-                aria-label={`${item.title[lang]}, ${item.duration}`} onClick={() => selectFilm(index)}>
-                <span className={styles.thumbnail}><Image src={item.poster} alt="" fill sizes="44px" /></span>
-                <span className={styles.playlistText}><span>{item.title[lang]}</span><small>{item.duration}</small></span>
-              </button>
-            ))}
-          </div>}
         </div>
         <div className={styles.projectNotes}>
-          <p className={styles.eyebrow}>{t.about}</p>
+          {project.results && <section className={styles.outcomes} aria-label={t.results}>
+            <p className={styles.eyebrow}>{t.results}</p>
+            <dl className={styles.results}>
+              {project.results.map((result) => (
+                <div key={result.label.en}>
+                  <dt>{result.label[lang]}</dt>
+                  <dd>{result.value[lang]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>}
+          <h4 className={styles.eyebrow}>{t.about}</h4>
           {project.description[lang].split('\n\n').map((paragraph) => (
             <p key={paragraph} className={styles.description}>{paragraph}</p>
           ))}

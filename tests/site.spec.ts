@@ -51,9 +51,7 @@ test('language persists, case study links work, mobile menu closes', async ({ pa
   await page.keyboard.press('Escape')
   await expect(menu).toHaveAttribute('aria-expanded', 'false')
   await page.locator('.hero-work').click()
-  const links = page.locator('#featured-work article a')
-  await expect(links).toHaveCount(4)
-  await links.first().click()
+  await page.goto('/fr/work/amasya')
   await expect(page).toHaveURL(/\/fr\/work\/amasya$/)
   await expect(page.locator('video')).toHaveCount(3)
   await page.getByRole('link', { name: 'English' }).click()
@@ -61,25 +59,43 @@ test('language persists, case study links work, mobile menu closes', async ({ pa
   await expect(page.getByText(/The internet took a bite back/)).toBeVisible()
 })
 
-test('four quick views, playlist navigation and keyboard focus', async ({ page }) => {
-  await page.goto('/')
-  const buttons = page.locator('#featured-work article button')
-  await expect(buttons).toHaveCount(4)
-  for (let i = 0; i < 4; i++) {
-    const trigger = buttons.nth(i)
-    await trigger.click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    await expect(dialog.locator('video')).toHaveAttribute('src', /\.mp4$/)
-    if (i === 0) {
-      await dialog.getByRole('button', { name: 'Next film' }).click()
-      await expect(dialog.getByText('2 / 3')).toBeVisible()
+for (const { path, width, chooseFilm } of [
+  { path: '/', width: 1440, chooseFilm: 'Choose a film' },
+  { path: '/fr', width: 320, chooseFilm: 'Choisir un film' },
+]) {
+  test('all cards open their video gallery at ' + width + ' px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await page.goto(path)
+    const buttons = page.locator('#featured-work button[aria-haspopup="dialog"]')
+    await expect(buttons).toHaveCount(4)
+    for (let i = 0; i < 4; i++) {
+      const trigger = buttons.nth(i)
+      await trigger.click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toBeVisible()
+      await expect(page).toHaveURL(new RegExp(path + '$'))
+      const player = dialog.locator('video')
+      await expect(player).toHaveCount(1)
+      await expect(player).toHaveAttribute('src', /\.mp4$/)
+      const choices = dialog.getByRole('group', { name: chooseFilm }).getByRole('button')
+      const count = [3, 1, 3, 2][i]
+      await expect(choices).toHaveCount(count === 1 ? 0 : count)
+      for (let j = 0; j < await choices.count(); j++) {
+        const choice = choices.nth(j)
+        await expect(choice).toBeInViewport({ ratio: 1 })
+        if (!j) continue
+        const previous = await player.getAttribute('src')
+        await choice.click()
+        await expect(choice).toHaveAttribute('aria-pressed', 'true')
+        await expect(player).not.toHaveAttribute('src', previous!)
+      }
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(trigger).toBeFocused()
     }
-    await page.keyboard.press('Escape')
-    await expect(dialog).toHaveCount(0)
-    await expect(trigger).toBeFocused()
-  }
-})
+  })
+
+}
 
 test('enquiry retains input on failure and clears it only after confirmation', async ({ page }) => {
   let attempts = 0
